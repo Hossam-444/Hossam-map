@@ -1,0 +1,34 @@
+name: Build Hossam Map APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Unzip Android wrapper
+        run: unzip -o hossam-map-android-wrapper.zip -d wrapper_src
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: android-actions/setup-android@v3
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Build Debug APK
+        run: gradle -p wrapper_src assembleDebug --no-daemon
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hossam-map-debug-apk
+          path: wrapper_src/app/build/outputs/apk/debug/app-debug.apk
